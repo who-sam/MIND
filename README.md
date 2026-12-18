@@ -421,6 +421,9 @@ npm run lint
 
 #### Development Mode
 ```bash
+# Optional: set your own JWT secret
+cp .env.example .env
+
 # Start all services
 docker-compose -f docker-compose.dev.yml up
 
@@ -467,7 +470,14 @@ docker run -p 80:80 notes-app-frontend:latest
 
 ## 🔐 Environment Variables
 
-### Backend (.env)
+No real secrets are committed. Two templates are provided, and the files you create from them (`.env`) are git-ignored:
+
+| Template | Used by | Copy to |
+|----------|---------|---------|
+| `.env.example` | `docker-compose.yml` / `docker-compose.dev.yml` | `.env` |
+| `backend/.env.example` | `go run` (loaded by godotenv) | `backend/.env` |
+
+### Backend (`backend/.env`)
 
 ```bash
 # Database Configuration
@@ -477,12 +487,16 @@ DB_USER=postgres
 DB_PASSWORD=postgres
 DB_NAME=notes_app
 
-# JWT Configuration
-JWT_SECRET=your-super-secret-jwt-key-change-in-production
+# JWT Configuration (generate with: openssl rand -base64 32)
+JWT_SECRET=<set-me>
 
 # Server Configuration
 PORT=8080
 ```
+
+### Docker Compose (`.env`)
+
+The compose files read `JWT_SECRET` from `.env`. If it is not set, they fall back to `dev-only-insecure-jwt-secret`, which is only acceptable for local development. The Postgres credentials in the compose files (`postgres` / `password`) are local dev defaults as well. In Kubernetes, all of these come from a Secret (see [mind-argocd-pipeline](https://github.com/who-sam/mind-argocd-pipeline)).
 
 ### Frontend (vite.config.js)
 
@@ -585,6 +599,18 @@ Images are automatically built and pushed by CI pipeline:
 
 ---
 
+## 🗺️ Roadmap
+
+Ideas that are not implemented yet:
+
+- Categories/tags, sorting and export
+- User profile page
+- Light/dark theme toggle
+- Rich text editor and attachments
+- Note sharing and collaboration
+
+---
+
 ## 🤝 Contributing
 
 1. Fork the repository
@@ -610,7 +636,7 @@ This project is licensed under the MIT License.
 ## 🔗 Related Repositories
 
 - **Infrastructure**: [mind-infra-pipeline](https://github.com/who-sam/mind-infra-pipeline)
-- **CI Pipeline**: [mind-ci-pipeline](https://github.com/who-sam/mind-ci-pipeline)
+- **CI Pipeline**: [mind-jenkins-ci-pipeline](https://github.com/who-sam/mind-jenkins-ci-pipeline)
 - **ArgoCD**: [mind-argocd-pipeline](https://github.com/who-sam/mind-argocd-pipeline)
 
 ---

@@ -25,6 +25,8 @@ services:
       DB_USER: postgres
       DB_PASSWORD: password
       DB_NAME: notes_app
+      # Set JWT_SECRET in .env (see .env.example). The fallback is for local dev only.
+      JWT_SECRET: ${JWT_SECRET:-dev-only-insecure-jwt-secret}
       ENV: production
     ports:
       - "8080:8080"
